@@ -295,13 +295,16 @@ class GenPageBrowserClass {
         if (otherFolders.length > 0) {
             let baseFolders = folders.filter(f => !f.includes('/'));
             this.refillTree(path, baseFolders, isFile);
-            while (otherFolders.length > 0) {
-                let folder = otherFolders[0];
-                let slash = folder.indexOf('/');
-                let base = folder.substring(0, slash + 1);
-                let same = otherFolders.filter(f => f.startsWith(base)).map(f => f.substring(base.length));
-                this.refillTree(`${path}/${base}`, same, isFile);
-                otherFolders = otherFolders.filter(f => !f.startsWith(base));
+            let groups = new Map();
+            for (let folder of otherFolders) {
+                let base = folder.substring(0, folder.indexOf('/') + 1);
+                if (!groups.has(base)) {
+                    groups.set(base, []);
+                }
+                groups.get(base).push(folder.substring(base.length));
+            }
+            for (let [base, subfolders] of groups) {
+                this.refillTree(`${path}/${base}`, subfolders, isFile);
             }
             return;
         }
