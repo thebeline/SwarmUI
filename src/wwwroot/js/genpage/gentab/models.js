@@ -498,10 +498,10 @@ class ModelBrowserWrapper {
         this.modelDescribeCallbacks = [];
     }
 
-    sortModelLocal(a, b, files) {
+    sortModelLocal(a, b, archCorrect) {
         if (this.subType != 'Stable-Diffusion') {
-            let aCorrect = isModelArchCorrect(a);
-            let bCorrect = isModelArchCorrect(b);
+            let aCorrect = archCorrect.get(a);
+            let bCorrect = archCorrect.get(b);
             if (aCorrect && !bCorrect) {
                 return -1;
             }
@@ -531,9 +531,7 @@ class ModelBrowserWrapper {
         if (!aName.endsWith('.engine') && bName.endsWith('.engine')) {
             return 1;
         }
-        let aIndex = files.indexOf(a);
-        let bIndex = files.indexOf(b);
-        return aIndex - bIndex;
+        return 0;
     }
 
     listModelFolderAndFiles(path, isRefresh, callback, depth) {
@@ -570,7 +568,13 @@ class ModelBrowserWrapper {
         }
         let prefix = path == '' ? '' : (path.endsWith('/') ? path : `${path}/`);
         genericRequest('ListModels', {'path': path, 'depth': Math.round(depth), 'subtype': this.subType, 'sortBy': sortBy, 'sortReverse': reverse}, data => {
-            let files = data.files.sort((a,b) => this.sortModelLocal(a, b, data.files)).map(f => { return { 'name': f.name, 'data': f }; });
+            let archCorrect = new Map();
+            if (this.subType != 'Stable-Diffusion') {
+                for (let file of data.files) {
+                    archCorrect.set(file, isModelArchCorrect(file));
+                }
+            }
+            let files = data.files.sort((a,b) => this.sortModelLocal(a, b, archCorrect)).map(f => { return { 'name': f.name, 'data': f }; });
             for (let file of files) {
                 file.data.display = cleanModelName(file.data.name.substring(prefix.length));
                 this.models[file.name] = file;
