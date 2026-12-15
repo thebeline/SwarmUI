@@ -535,11 +535,21 @@ class UIImprovementHandler {
         let rect = elem.getBoundingClientRect();
         let options = [...elem.options].filter(o => o.style.display != 'none');
         /* TEMP Firefox v152 bugfix: if elem options duplicate, rebuild the options list */
-        let duplicates = options.filter(o => options.findLastIndex(o2 => o2.value == o.value) != options.indexOf(o));
-        if (duplicates.length > 0) {
+        let lastIndexByValue = new Map();
+        for (let i = 0; i < options.length; i++) {
+            lastIndexByValue.set(options[i].value, i);
+        }
+        if (lastIndexByValue.size != options.length) {
+            let duplicates = options.filter((o, i) => lastIndexByValue.get(o.value) != i);
             console.log(`Duplicate value found for ${elem.id}: ${duplicates.map(o => o.value).join(', ')}`);
             options = [... elem.options];
-            let newOptions = options.filter(o => o.style.display == 'none' || options.findIndex(o2 => o2.value == o.value) == options.indexOf(o));
+            let firstIndexByValue = new Map();
+            for (let i = 0; i < options.length; i++) {
+                if (!firstIndexByValue.has(options[i].value)) {
+                    firstIndexByValue.set(options[i].value, i);
+                }
+            }
+            let newOptions = options.filter((o, i) => o.style.display == 'none' || firstIndexByValue.get(o.value) == i);
             let val = elem.value;
             elem.innerHTML = '';
             for (let o of newOptions) {
