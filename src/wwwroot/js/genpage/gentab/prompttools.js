@@ -276,9 +276,6 @@ class PromptTabCompleteClass {
                     doSortList(startWithAltList);
                     baseList = startWithList.concat(startWithAltList);
                 }
-                if (baseList.length > 50) {
-                    baseList = baseList.slice(0, 50);
-                }
             }
             this.lastWord = word;
             this.lastResults = rawMatchSet;
@@ -343,7 +340,7 @@ class PromptTabCompleteClass {
             this.popover.remove();
             this.popover = null;
         }
-        let possible = this.getPossibleList(box);
+        let possible = this.getPossibleList(box).slice(0, 50);
         if (possible.length == 0) {
             return;
         }
